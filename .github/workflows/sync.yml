@@ -1,0 +1,35 @@
+name: Sync Cleaning Calendar
+
+on:
+  # Každý den v 7:00 SEČ (6:00 UTC v zimě / 5:00 UTC v létě)
+  schedule:
+    - cron: "0 6 * * *"
+
+  # Možnost spustit ručně z GitHub Actions UI
+  workflow_dispatch:
+
+jobs:
+  sync:
+    name: Sync iCal → Google Calendar
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run calendar sync
+        env:
+          ICAL_URLS: ${{ secrets.ICAL_URLS }}
+          GOOGLE_CALENDAR_ID: ${{ secrets.GOOGLE_CALENDAR_ID }}
+          CLEANER_EMAIL: ${{ secrets.CLEANER_EMAIL }}
+          GOOGLE_CREDENTIALS_JSON: ${{ secrets.GOOGLE_CREDENTIALS_JSON }}
+        run: python sync_calendar.py
